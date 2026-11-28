@@ -16,6 +16,7 @@ artículos o traducciones. Al final imprime la lista de verificación con lo que
 Uso (desde la raíz del proyecto):
     python herramientas/entrega/armar_entrega.py          # arma la carpeta en entregas/
     python herramientas/entrega/armar_entrega.py --zip    # además crea APELLIDOS_NOMBRES_UNIDAD-II.zip
+El Word de enlaces (carpeta general) necesita python-docx; sin él, el script lo avisa y arma el resto.
 """
 from __future__ import annotations
 
@@ -34,6 +35,8 @@ N2 = GENERAL / f"N2_Desarrollo_{NOMBRE}"
 N3 = GENERAL / f"N3_Base_de_datos_y_codigo_{NOMBRE}"
 REPOSITORIO = "https://github.com/Diego-Aliaga-Damian/finanzas1-u2-crowdfunding-peru"
 DASHBOARD = "https://fincrowd-peru-diego-aliaga.streamlit.app/"
+PORTAL = "https://diego-aliaga-damian.github.io/finanzas1-u2-crowdfunding-peru/"
+WORD = GENERAL / f"Enlaces_del_proyecto_{NOMBRE}.docx"
 ARTICULOS = ENTREGAS / "Carpeta_1_articulos"
 SOBRAS = shutil.ignore_patterns("__pycache__", "*.pyc", "*.aux", "*.log", "*.bbl", "*.bcf", "*.blg", "*.run.xml",
                                 "*.out", "*.toc", "*.nav", "*.snm", "*.fls", "*.fdb_latexmk", "*.synctex.gz", "*.pdf")
@@ -112,6 +115,148 @@ def codigo_y_datos() -> None:
     enlace(N3 / "enlace_repositorio_GitHub", REPOSITORIO, "Repositorio público del proyecto (código, datos y productos):")
 
 
+def documento_enlaces() -> None:
+    """Word con todos los enlaces del proyecto (requiere python-docx; si falta, lo avisa y sigue)."""
+    try:
+        from docx import Document
+        from docx.enum.table import WD_TABLE_ALIGNMENT
+        from docx.opc.constants import RELATIONSHIP_TYPE as RT
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        from docx.shared import Cm, Pt, RGBColor
+    except ImportError:
+        faltan.append("Word de enlaces: instala python-docx (pip install python-docx) o arma la entrega con un "
+                      "Python que lo tenga")
+        return
+    import json
+    res = json.loads((RAIZ / "salidas" / "resultados_04.json").read_text(encoding="utf-8"))
+    azul, gris = RGBColor(0x1F, 0x3A, 0x8A), RGBColor(0x55, 0x5B, 0x6B)
+
+    d = Document()
+    for s in d.sections:
+        s.page_height, s.page_width = Cm(29.7), Cm(21.0)
+        s.top_margin = s.bottom_margin = Cm(2.2)
+        s.left_margin = s.right_margin = Cm(2.3)
+    normal = d.styles["Normal"]
+    normal.font.name, normal.font.size = "Calibri", Pt(11)
+    normal.element.rPr.rFonts.set(qn("w:eastAsia"), "Calibri")
+    normal.paragraph_format.space_after = Pt(4)
+
+    def parrafo(texto="", tam=11, negrita=False, color=None, cursiva=False, antes=0, despues=4):
+        p = d.add_paragraph()
+        p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(antes), Pt(despues)
+        if texto:
+            r = p.add_run(texto)
+            r.font.size, r.bold, r.italic = Pt(tam), negrita, cursiva
+            if color:
+                r.font.color.rgb = color
+        return p
+
+    def enlace_en(p, url, texto=None, tam=10.5):
+        rid = p.part.relate_to(url, RT.HYPERLINK, is_external=True)
+        h = OxmlElement("w:hyperlink")
+        h.set(qn("r:id"), rid)
+        r = OxmlElement("w:r")
+        rpr = OxmlElement("w:rPr")
+        for etiqueta, val in (("w:color", "1D4ED8"), ("w:u", "single"), ("w:sz", str(int(tam * 2)))):
+            e = OxmlElement(etiqueta)
+            e.set(qn("w:val"), val)
+            rpr.append(e)
+        r.append(rpr)
+        t = OxmlElement("w:t")
+        t.text = texto or url
+        t.set(qn("xml:space"), "preserve")
+        r.append(t)
+        h.append(r)
+        p._p.append(h)
+
+    def sombrear(celda, color):
+        shd = OxmlElement("w:shd")
+        for k, v in (("w:val", "clear"), ("w:color", "auto"), ("w:fill", color)):
+            shd.set(qn(k), v)
+        celda._tc.get_or_add_tcPr().append(shd)
+
+    def tabla(encabezados, filas, anchos):
+        t = d.add_table(rows=1, cols=len(encabezados))
+        t.style, t.alignment, t.autofit = "Table Grid", WD_TABLE_ALIGNMENT.CENTER, False
+        for celda, texto, ancho in zip(t.rows[0].cells, encabezados, anchos):
+            celda.width = Cm(ancho)
+            sombrear(celda, "1F3A8A")
+            r = celda.paragraphs[0].add_run(texto)
+            r.bold, r.font.size, r.font.color.rgb = True, Pt(10), RGBColor(0xFF, 0xFF, 0xFF)
+        for i, fila in enumerate(filas):
+            celdas = t.add_row().cells
+            for celda, valor, ancho in zip(celdas, fila, anchos):
+                celda.width = Cm(ancho)
+                if i % 2:
+                    sombrear(celda, "EEF2FB")
+                p = celda.paragraphs[0]
+                if isinstance(valor, tuple):          # (url, texto visible)
+                    enlace_en(p, *valor)
+                else:
+                    r = p.add_run(valor)
+                    r.font.size = Pt(10)
+        return t
+
+    parrafo("ENTREGA DE LA UNIDAD II · FINANZAS I (055D)", 9, True, gris, despues=2)
+    parrafo("Enlaces del proyecto", 24, True, azul, despues=2)
+    parrafo("Fintech y financiamiento participativo (crowdfunding) en el Perú: oferta y condiciones, 2022-2026",
+            11, False, gris, cursiva=True, despues=8)
+    datos = [("Estudiante", "Diego Sebastián Aliaga Damián"), ("Código", "2024200481M"),
+             ("Docente", "Dr. Ciro Iván Machacuay Meza"),
+             ("Curso", "Finanzas I (055D), Unidad II · Facultad de Economía, UNCP"), ("Entrega", "6 de diciembre de 2026")]
+    t = d.add_table(rows=0, cols=2)
+    t.autofit = False
+    for k, v in datos:
+        c = t.add_row().cells
+        c[0].width, c[1].width = Cm(3.2), Cm(13.2)
+        r = c[0].paragraphs[0].add_run(k)
+        r.bold, r.font.size, r.font.color.rgb = True, Pt(10), gris
+        c[1].paragraphs[0].add_run(v).font.size = Pt(10.5)
+
+    parrafo("1. Enlaces principales", 14, True, azul, antes=10, despues=5)
+    tabla(["Recurso", "Enlace", "Qué contiene"], [
+        ["Repositorio en GitHub", (REPOSITORIO, "github.com/Diego-Aliaga-Damian/finanzas1-u2-crowdfunding-peru"),
+         "Código, datos crudos y procesados, salidas, artículo, productos y pruebas."],
+        ["Dashboard FinCrowd Perú", (DASHBOARD, "fincrowd-peru-diego-aliaga.streamlit.app"),
+         "Dashboard interactivo de doce páginas, con filtros y descargas."],
+        ["Portal de entrega", (PORTAL, "diego-aliaga-damian.github.io/finanzas1-u2-crowdfunding-peru"),
+         "Todos los productos, la base de datos y el código en una página."],
+        ["Recorrido guiado", (PORTAL + "escritorio.html", "…/finanzas1-u2-crowdfunding-peru/escritorio.html"),
+         "Versión amigable del portal: el trabajo explicado en cinco pasos."],
+    ], [3.6, 6.6, 6.2])
+    parrafo("Si el dashboard muestra «This app has gone to sleep», pulse «Yes, get this app back up!» y espere unos "
+            "30 segundos.", 9.5, False, gris, cursiva=True, antes=4)
+
+    parrafo("2. Descargas directas", 14, True, azul, antes=9, despues=5)
+    descargas = [("Artículo (LaTeX, PDF)", "Aliaga_Damian_articulo_FPF_Peru.pdf"),
+                 ("Artículo (Typst, PDF)", "Aliaga_Damian_articulo_FPF_Peru_typst.pdf"),
+                 ("Beamer para proyectar", "Aliaga_Damian_beamer.pdf"),
+                 ("Beamer para imprimir", "Aliaga_Damian_beamer_para_imprimir.pdf"),
+                 ("Póster del artículo (A0)", "Aliaga_Damian_poster_articulo.pdf"),
+                 ("20 pósteres del estado del arte (ZIP)", "Aliaga_Damian_posteres_20_articulos.zip"),
+                 ("Base de datos procesada (CSV)", "datos_procesados_2024200481M.csv"),
+                 ("Guía completa del proyecto (PDF)", "Guia_completa_del_proyecto.pdf")]
+    tabla(["Documento", "Enlace"], [[n, (PORTAL + "archivos/" + f, f)] for n, f in descargas], [6.0, 10.4])
+
+    parrafo("3. Verificación de la base de datos", 14, True, azul, antes=9, despues=5)
+    parrafo("La huella SHA-256 identifica el archivo entregado: si se recalcula sobre el CSV y coincide con este "
+            "valor (el mismo que declara el README), la base no se modificó.", 10.5, despues=6)
+    huellas = tabla(["Archivo", "SHA-256"], [
+        ["datos_procesados_2024200481M.csv", res["sha256_base_procesada"]],
+        ["datos_procesados_2024200481M_empresas.csv", res["econometria"]["sha256_base_empresas"]],
+    ], [6.9, 9.5])
+    for fila in huellas.rows[1:]:
+        fila.cells[0].paragraphs[0].runs[0].font.size = Pt(9)
+        r = fila.cells[1].paragraphs[0].runs[0]
+        r.font.name, r.font.size = "Consolas", Pt(7)
+        r._element.rPr.rFonts.set(qn("w:hAnsi"), "Consolas")
+    parrafo("Los 20 artículos de terceros y sus traducciones van solo en la carpeta comprimida (N.º 1), por derechos "
+            "de autor; en los enlaces públicos figura su referencia y su DOI.", 9.5, False, gris, cursiva=True, antes=10)
+    d.core_properties.title, d.core_properties.author = "Enlaces del proyecto", "Diego Sebastián Aliaga Damián"
+    d.save(WORD)
+
+
 def contar(carpeta: Path, patron: str = "*.pdf") -> int:
     return len(list(carpeta.glob(patron))) if carpeta.exists() else 0
 
@@ -168,14 +313,17 @@ def main() -> int:
     productos()
     desarrollo()
     codigo_y_datos()
+    documento_enlaces()
     filas = verificacion()
+    filas.append(("General · Word con los enlaces del proyecto", "sí" if WORD.exists() else "NO", WORD.exists()))
     (GENERAL / "LEEME.txt").write_text(
         "Finanzas I (055D), Unidad II, tema N.º 96. Diego Sebastián Aliaga Damián (2024200481M).\n"
         "Fintech y financiamiento participativo (crowdfunding) en el Perú: oferta y condiciones, 2022-2026\n\n"
         f"N1_Productos     productos en PDF, los 20 artículos con sus traducciones y el enlace del dashboard\n"
         f"N2_Desarrollo    templates LaTeX y Typst y el código del dashboard\n"
         f"N3_Base_de_datos_y_codigo   código, datos crudos y procesados, salidas y documentación\n\n"
-        f"Dashboard: {DASHBOARD}\nRepositorio: {REPOSITORIO}\n", encoding="utf-8")
+        f"Dashboard: {DASHBOARD}\nRepositorio: {REPOSITORIO}\nPortal de entrega: {PORTAL}\n"
+        f"Todos los enlaces: {WORD.name}\n", encoding="utf-8")
     print(f"Carpeta: {GENERAL.relative_to(RAIZ).as_posix()}\n")
     for etiqueta, valor, ok in filas:
         print(f"  [{'OK' if ok else '..'}] {etiqueta}: {valor}")
