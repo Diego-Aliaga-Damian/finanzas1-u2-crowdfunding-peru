@@ -3,8 +3,10 @@
 % Tema 96: Fintech y financiamiento participativo (crowdfunding) en el Perú: oferta y condiciones
 % Plantilla de los pósteres en español de los artículos del estado del arte (Carpeta N.º 1 y N.º 2, Unidad II)
 %
-% Diseño académico de tres columnas: encabezado institucional, título grande, ficha del estudio, conclusión
-% destacada, figura propia (datos de la SMV y del BCRP) y referencia APA con código QR.
+% Diseño académico de tres columnas con los rótulos de la consigna (2.2, «Contenido del póster»): título del paper,
+% autores del artículo, autor del póster, contexto, problema, objetivo, metodología, resultados, conclusiones y
+% fuente de datos con código QR (del artículo y del repositorio de extracción). Agrega la relevancia para el Perú,
+% con una figura propia (datos de la SMV y del BCRP).
 % El contenido de cada artículo está en articulos/<clave>.tex; las imágenes institucionales en img/:
 %   img/logo_uncp.png       logo de la Universidad Nacional del Centro del Perú (obligatorio para el encabezado)
 %   img/logo_facultad.png   logo de la Facultad de Economía (opcional)
@@ -59,6 +61,7 @@
   f3_tasas_credito_tradicional\or f4_costo_intermediacion_implicito\fi}
 \newcommand{\tituloFigura}[1]{\ifcase#1\or\cifra{tituloF1}\or\cifra{tituloF2}\or\cifra{tituloF3}\or\cifra{tituloF4}\fi}
 \newcommand{\fuenteFigura}[1]{\ifcase#1\or SMV (SIMV)\or SMV (SIMV)\or BCRP (BCRPData)\or SMV (API OData y SIMV)\fi}
+\newcommand{\repositorio}{https://github.com/Diego-Aliaga-Damian/finanzas1-u2-crowdfunding-peru}
 
 % ---------- Contenido del artículo ----------
 \input{articulos/\articulo}
@@ -103,9 +106,9 @@
   \vspace{0.9em}
   {\Large\itshape\singuiones\TituloOriginal\par}
   \vspace{0.3em}
-  {\large\Autores\ (\Anio). \textit{\Revista}\par}
+  {\large\textbf{Autores del artículo:} \Autores\ (\Anio). \textit{\Revista}\par}
   \vspace{0.9em}
-  {\normalsize Síntesis elaborada por Diego Sebastián Aliaga Damián\textsuperscript{1}\par}
+  {\normalsize\textbf{Póster elaborado por:} Diego Sebastián Aliaga Damián\textsuperscript{1}\par}
   {\small\textsuperscript{1}Facultad de Economía, Universidad Nacional del Centro del Perú · Unidad II, 2026-II\par}
 \end{minipage}
 
@@ -115,9 +118,8 @@
 
 % ---------- Cuerpo en tres columnas ----------
 \begin{multicols}{3}
-\seccion{Problema y objetivo}
-\justifying\Problema\par
-\textbf{Objetivo.} \Objetivo\par
+\seccion{Contexto}
+\justifying\Contexto\par
 \vspace{0.6em}
 {\small\centering
 \begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\RaggedRight\arraybackslash}X@{}}
@@ -130,15 +132,21 @@
 \end{tabularx}
 \captionof{table}{Ficha del estudio}\par}
 
-\seccion{Datos y método}
+\seccion{Problema}
+\justifying\Problema\par
+
+\seccion{Objetivo}
+\justifying\Objetivo\par
+
+\seccion{Metodología}
 \justifying\Metodo\par
 
-\seccion{Resultados principales}
+\seccion{Resultados}
 \RaggedRight\Resultados\par
 
 \vspace{1em}
 \begin{tcolorbox}[enhanced, colback=primarioclaro, colframe=primarioclaro, boxrule=0pt, arc=0pt, left=12pt, right=12pt, top=10pt, bottom=12pt]
-  \refstepcounter{seccion}{\color{primario}\bfseries\fontsize{40}{47}\selectfont\theseccion.\hspace{0.45em}Conclusión\par}
+  \refstepcounter{seccion}{\color{primario}\bfseries\fontsize{40}{47}\selectfont\theseccion.\hspace{0.45em}Conclusiones\par}
   \vspace{0.4em}\justifying\Conclusion
 \end{tcolorbox}
 
@@ -148,11 +156,15 @@
 {\centering\includegraphics[width=\linewidth]{\archivoFigura{\FiguraPeru}.pdf}\par
 \captionof{figure}{\tituloFigura{\FiguraPeru}. Elaboración del autor con datos de \fuenteFigura{\FiguraPeru}.}\par}
 
-\seccion{Referencia}
-\begin{minipage}[t]{0.68\linewidth}\RaggedRight\small\fullcite{\articulo}\par\vspace{0.5em}
-  \textit{Palabras clave:} \PalabrasClave\end{minipage}\hfill
-\begin{minipage}[t]{0.28\linewidth}\centering\vspace{0pt}\qrcode[height=4.6cm]{https://doi.org/\DOI}\par
-  {\scriptsize Artículo original (DOI)}\end{minipage}
+\seccion{Fuente de datos y código QR}
+{\RaggedRight\small\textbf{Artículo:} \fullcite{\articulo}\par\vspace{0.3em}
+\textit{Palabras clave:} \PalabrasClave\par\vspace{0.3em}
+\textbf{Datos del Perú (figura):} \fuenteFigura{\FiguraPeru}, extraídos con el código del repositorio.\par}
+\vspace{0.5em}
+\begin{minipage}[t]{0.47\linewidth}\centering\qrcode[height=4.6cm]{https://doi.org/\DOI}\par
+  {\scriptsize Artículo original (DOI)}\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\centering\qrcode[height=4.6cm]{\repositorio}\par
+  {\scriptsize Repositorio de extracción (GitHub)}\end{minipage}
 \end{multicols}
 
 \vfill

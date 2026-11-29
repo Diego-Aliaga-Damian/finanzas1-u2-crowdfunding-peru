@@ -34,7 +34,7 @@ ARCHIVOS = PORTAL / "archivos"          # se genera; no va al repositorio (.giti
 REPOSITORIO = "https://github.com/Diego-Aliaga-Damian/finanzas1-u2-crowdfunding-peru"
 DASHBOARD = "https://fincrowd-peru-diego-aliaga.streamlit.app/"
 DESCARGAS = RAIZ / "dashboard" / "descargas"
-ENTREGA = RAIZ / "entregas" / "DIEGO_SEBASTIAN_ALIAGA_DAMIAN"
+ENTREGA = RAIZ / "entregas" / "ALIAGA DAMIAN DIEGO SEBASTIAN UNIDAD-II"   # la arma herramientas/entrega/armar_entrega.py
 ZIP_ENTREGA = RAIZ / "entregas" / "ALIAGA_DAMIAN_DIEGO_SEBASTIAN_UNIDAD-II.zip"
 
 # Orden del estado del arte (el mismo de la carpeta N.º 1: 01_Braggion_2025.pdf, ..., 20_Ma_2023.pdf)

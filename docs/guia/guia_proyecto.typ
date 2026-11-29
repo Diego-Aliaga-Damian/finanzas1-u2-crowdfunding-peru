@@ -139,8 +139,8 @@ Y dos hipótesis, más una relación exploratoria:
   [Póster del artículo (A0)], [`productos/poster_articulo/`],
   [20 pósteres en español de los artículos del estado del arte (A1)], [`productos/posteres_articulos/pdf/`],
   [Dashboard interactivo FinCrowd Perú (12 páginas)], [fincrowd-peru-diego-aliaga.streamlit.app],
-  [Carpeta de entrega con la estructura de la consigna], [`entregas/DIEGO_SEBASTIAN_ALIAGA_DAMIAN/`],
-  [16 de los 20 artículos en inglés (PDF)], [`entregas/Carpeta_1_articulos/1_originales_ingles/`],
+  [Carpeta de entrega con la estructura de la consigna], [`entregas/ALIAGA DAMIAN DIEGO SEBASTIAN UNIDAD-II/`],
+  [Los 20 artículos en inglés y sus traducciones (PDF)], [`entregas/Carpeta_1_articulos/`],
 )
 
 // ============================================================================ 2
@@ -558,22 +558,30 @@ El dashboard solo *lee* archivos del repositorio: no modifica la base ni consult
 = La carpeta de entrega
 == Estructura (numerales 2.3 y 2.5)
 ```
-entregas/DIEGO_SEBASTIAN_ALIAGA_DAMIAN/
-├─ LEEME.txt
-├─ N1_Productos_Diego_Sebastian_Aliaga_Damian/
-│  ├─ artículo LaTeX y Typst, Beamer (proyectar e imprimir), póster del artículo
-│  ├─ Posteres_20_articulos_espanol/       20 de 20
-│  ├─ Articulos_20_ingles_Q1_Q2/           16 de 20
-│  ├─ Articulos_20_traducidos_espanol/      0 de 20
-│  └─ Dashboard_FinCrowd_Peru (.url y .txt con el enlace)
-├─ N2_Desarrollo_Diego_Sebastian_Aliaga_Damian/
-│  └─ templates: journal LaTeX, póster, Beamer, 20 pósteres, journal Typst y código del dashboard
-└─ N3_Base_de_datos_y_codigo_Diego_Sebastian_Aliaga_Damian/
+entregas/ALIAGA DAMIAN DIEGO SEBASTIAN UNIDAD-II/
+├─ LEEME y ENLACES DEL PROYECTO (Word) ... ALIAGA DAMIAN DIEGO SEBASTIAN
+├─ Productos ALIAGA DAMIAN DIEGO SEBASTIAN/
+│  ├─ JOURNAL .../                      journal LaTeX y versión Typst
+│  ├─ BEAMER .../                       para proyectar y para imprimir
+│  ├─ POSTER DE JOURNAL .../            póster A0 del artículo
+│  ├─ POSTERES DE ARTICULOS .../        POSTER 1 ... POSTER 20
+│  ├─ ARTICULOS .../                    ARTICULO 1 INGLES ... ARTICULO 20 INGLES e índice
+│  ├─ ARTICULOS TRADUCIDOS AL ESPAÑOL .../  ARTICULO 1 TRADUCIDO ... ARTICULO 20 TRADUCIDO
+│  └─ DASHBOARD .../                    enlace (.url y .txt)
+├─ Desarrollo ALIAGA DAMIAN DIEGO SEBASTIAN/
+│  └─ TEMPLATE JOURNAL, TEMPLATE POSTER JOURNAL, TEMPLATE BEAMER, TEMPLATE DE POSTERES (20 .zip),
+│     TEMPLATE JOURNAL TYPST y CODIGO DEL DASHBOARD: un .zip por template, como en la Unidad I
+└─ Base de datos y codigo ALIAGA DAMIAN DIEGO SEBASTIAN/
    └─ codigo/, datos_crudos/, datos_procesados/, salidas/, diccionario, README, requirements,
       .env.example, log, incidencias, enlace de GitHub y pruebas/
 ```
-- La carpeta general lleva "NOMBRES Y APELLIDOS completos"; el ZIP se llamará `ALIAGA_DAMIAN_DIEGO_SEBASTIAN_UNIDAD-II.zip` ("APELLIDOS_NOMBRES").
-- Los nombres van sin tildes para evitar problemas al descomprimir en otras computadoras.
+- Mismo estilo que la entrega de la Unidad I, con las faltas que observó el docente ya corregidas:
+  - los apellidos van primero en el ZIP (`ALIAGA_DAMIAN_DIEGO_SEBASTIAN_UNIDAD-II.zip`, "APELLIDOS_NOMBRES"), en las carpetas y en los archivos;
+  - `codigo/`, `datos_crudos/`, `datos_procesados/` y `salidas/` llevan el nombre literal de la consigna, sin sufijos;
+  - el diccionario de variables está en `.md` (2.4.1 admite `.xlsx` o `.md`).
+- Del dictamen de la Unidad I (patrones del curso): un solo ZIP con carpeta general, sin partir la entrega en varios ZIP ni meter carpetas enteras en ZIP dentro de ZIP (los templates comprimidos de la Unidad I se aceptaron: «Carpeta N.º 2 con las cuatro plantillas»; dejarlos sin comprimir haría que más de 200 rutas pasen de 260 caracteres en Windows); la Carpeta N.º 3 se reejecuta en un entorno limpio, así que 03 y 04 deben correr con la estructura entregada y las pruebas que van en ella deben pasar ahí (las del portal y del dashboard se quedan en el repositorio).
+- El mismo número identifica el artículo en inglés, su traducción y su póster (ARTICULO 7 = POSTER 7).
+- Los nombres van sin tildes (salvo "ESPAÑOL") para evitar problemas al descomprimir en otras computadoras.
 
 == Cómo se rearma
 La carpeta la arma un script, así que no hay que copiar nada a mano. Cuando agregues traducciones o artículos en `entregas/Carpeta_1_articulos/` (originales en `1_originales_ingles/`, traducciones en `2_traducciones_espanol/` con el sufijo `_es`):

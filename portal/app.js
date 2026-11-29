@@ -134,18 +134,20 @@
   if (P.entrega) {
     const raiz = pintarNodo(P.entrega, arbol, "");
     raiz.classList.add("abierto");
-    // resumen de las tres carpetas
+    // resumen de las tres carpetas (sus nombres empiezan como en la entrega de la Unidad I)
+    const CARPETAS = { N1: "Productos ", N2: "Desarrollo ", N3: "Base de datos y codigo " };
+    const claveDe = (n) => Object.keys(CARPETAS).find((k) => n.startsWith(CARPETAS[k]));
     P.entrega.h.forEach((h) => {
-      const m = /^(N\d)_/.exec(h.n);
-      if (!m) return;
-      const r = $(`[data-resumen="${m[1]}"]`);
+      const k = claveDe(h.n);
+      if (!k) return;
+      const r = $(`[data-resumen="${k}"]`);
       if (r) r.innerHTML = `<span>${h.c} archivos</span><span>${mbTexto(h.s)}</span>`;
     });
     $$("[data-abrir]").forEach((c) => c.addEventListener("click", () => {
       const clave = c.dataset.abrir;
       $$(".nodo", arbol).forEach((nd) => {
         const d = nodos.get(nd);
-        if (d && d.n.n.startsWith(clave + "_")) { nd.classList.add("abierto"); nd.setAttribute("aria-expanded", "true"); }
+        if (d && claveDe(d.n.n) === clave) { nd.classList.add("abierto"); nd.setAttribute("aria-expanded", "true"); }
       });
       $("#explorador").scrollIntoView({ behavior: "smooth", block: "start" });
     }));
