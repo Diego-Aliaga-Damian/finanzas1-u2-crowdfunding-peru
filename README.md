@@ -92,6 +92,8 @@ La auditoría reproduce los controles de los numerales 2.4.1, 2.4.2, 2.4.5, 2.4.
 
 ## Estructura
 
+En la entrega, la Carpeta N.º 3 («Base de datos y codigo …») lleva `codigo/`, `datos_crudos/`, `datos_procesados/`, `salidas/`, `pruebas/` (sin las del dashboard y del portal), la captura `docs/captura_simv_afluenta_2022-06.png` citada en las incidencias y los documentos de la raíz (README, diccionario, requirements, `.env.example`, log e incidencias). Las demás carpetas de esta lista están solo en el repositorio; sus productos compilados y sus templates van en las Carpetas N.º 1 y N.º 2.
+
 ```
 codigo/                  scripts 01-04, econometria.py (pruebas de 04), comun.py (funciones compartidas) y auditoria.py
 datos_crudos/            respuestas originales (JSON/HTML), robots.txt y CSV crudos, sin editar
@@ -127,4 +129,4 @@ Solo información pública y agregada, sin datos personales (Ley N.º 29733). Us
 
 ## Uso de inteligencia artificial
 
-El proyecto se desarrolla con apoyo de un asistente de IA (Claude, de Anthropic) para escribir y depurar código, buscar y verificar fuentes y redactar documentación. Las decisiones metodológicas, la verificación de los resultados y la defensa del trabajo son responsabilidad del estudiante.
+El proyecto se desarrolla con apoyo de un asistente de IA (Claude, de Anthropic) para escribir y depurar código, buscar y verificar fuentes, redactar documentación y un primer borrador del artículo y de los pósteres. El estudiante reescribió con sus propias palabras el texto del artículo, del Beamer y del póster del artículo; el abstract en inglés y las síntesis de los 20 pósteres del estado del arte se hicieron con apoyo de IA, y las traducciones de los 20 artículos, con el traductor automático de Google. Las decisiones metodológicas, la verificación de los resultados y la defensa del trabajo son responsabilidad del estudiante. El detalle está en la declaración de uso de IA del artículo.

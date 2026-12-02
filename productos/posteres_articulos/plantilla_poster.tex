@@ -26,6 +26,16 @@
 \usepackage{caption}
 \usepackage[style=apa,backend=biber]{biblatex}
 \addbibresource{../../articulo/referencias.bib}
+% APA 7 en español: «y» (no «&») entre los dos últimos autores, en las citas y en la lista de referencias, y
+% «Recuperado el … de» en las fuentes consultadas en línea (biblatex-apa trae «&» y «Consultado …, desde»).
+\DeclareDelimFormat[parencite,textcite,fullcite,fullcitebib,bib,biblist]{finalnamedelim}{\addspace\bibstring{and}\space}
+\DefineBibliographyStrings{spanish}{retrieved = {Recuperado}, from = {de}}
+% biblatex-apa pone una coma tras cada nombre invertido menos el último («P., & Elard»); en español no va coma antes
+% de «y», así que el penúltimo nombre tampoco la lleva
+\makeatletter
+\renewcommand*{\apablx@ifnotfinalname}{%
+  \ifboolexpr{test {\ifnumless{\value{listcount}}{\value{liststop}-1}} or test \ifmorenames}}
+\makeatother
 \usepackage{xurl}
 \urlstyle{same}
 

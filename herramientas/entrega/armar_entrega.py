@@ -4,15 +4,19 @@
 # Fecha: 2026-11-15
 """Arma la carpeta de entrega de la Unidad II según el numeral 2.5 de la consigna (y, con --zip, el comprimido).
 
-Mismo estilo que la entrega de la Unidad I: carpeta general con los nombres y apellidos completos y tres
-subcarpetas, una carpeta en mayúsculas por producto y archivos con el nombre completo:
-    Productos ...               JOURNAL, BEAMER, POSTER DE JOURNAL, POSTERES DE ARTICULOS, ARTICULOS (en inglés),
-                                ARTICULOS TRADUCIDOS AL ESPAÑOL y DASHBOARD
-    Desarrollo ...              TEMPLATE JOURNAL, TEMPLATE POSTER JOURNAL, TEMPLATE BEAMER, TEMPLATE DE POSTERES (un
+Estilo de la entrega de la Unidad I: carpeta general y tres subcarpetas con los nombres y apellidos completos
+(apellidos primero), nombres en mayúsculas y el nombre completo en los productos principales:
+    Productos ...               JOURNAL, JOURNAL TYPST, BEAMER, BEAMER IMPRESION, POSTER JOURNAL y DASHBOARD (con el
+                                nombre completo) y las carpetas POSTERES DE ARTICULOS, ARTICULOS EN INGLES y
+                                ARTICULOS TRADUCIDOS
+    Desarrollo ...              TEMPLATE JOURNAL, TEMPLATE POSTER JOURNAL, TEMPLATE BEAMER, TEMPLATES DE POSTERES (un
                                 .zip por póster), TEMPLATE JOURNAL TYPST y CODIGO DEL DASHBOARD
     Base de datos y codigo ...  /codigo, /datos_crudos, /datos_procesados, /salidas (nombres literales de la consigna,
                                 sin sufijos), diccionario, README.md, requirements.txt, .env.example, log_ejecucion.txt,
                                 incidencias_fuente.md, pruebas y enlace de GitHub
+Rutas cortas para Windows (límite de 260 caracteres): ninguna ruta interna pasa de LIMITE_RUTA (para extraer) y,
+fuera de la Carpeta N.º 3, ninguna pasa de LIMITE_ABRIR (para abrir con doble clic dentro del ZIP, donde Windows
+antepone una ruta temporal de unos 115 caracteres).
 Solo copia archivos: no recompila nada ni modifica el proyecto. Se vuelve a ejecutar cada vez que se agregan
 artículos o traducciones. Al final imprime la lista de verificación con lo que falta.
 
@@ -41,13 +45,23 @@ ZIP = ENTREGAS / "ALIAGA_DAMIAN_DIEGO_SEBASTIAN_UNIDAD-II.zip"   # «APELLIDOS_N
 N1 = GENERAL / f"Productos {NOMBRES}"
 N2 = GENERAL / f"Desarrollo {NOMBRES}"
 N3 = GENERAL / f"Base de datos y codigo {NOMBRES}"
-JOURNAL, BEAMER, POSTER = N1 / f"JOURNAL {NOMBRES}", N1 / f"BEAMER {NOMBRES}", N1 / f"POSTER DE JOURNAL {NOMBRES}"
-POSTERES, INGLES = N1 / f"POSTERES DE ARTICULOS {NOMBRES}", N1 / f"ARTICULOS {NOMBRES}"
-TRADUCIDOS = N1 / f"ARTICULOS TRADUCIDOS AL ESPAÑOL {NOMBRES}"
+# Los productos principales van sueltos en Productos, con el nombre completo; los numerados, en carpetas cortas.
+JOURNAL = BEAMER = POSTER = N1
+POSTERES, INGLES, TRADUCIDOS = N1 / "POSTERES DE ARTICULOS", N1 / "ARTICULOS EN INGLES", N1 / "ARTICULOS TRADUCIDOS"
+PLANTILLAS_POSTERES = N2 / "TEMPLATES DE POSTERES"
+# Ruta interna más larga admitida en el ZIP. Con la carpeta donde se descomprime (Descargas, Escritorio, OneDrive:
+# 60 a 100 caracteres) queda por debajo del límite de 260 del Explorador de Windows. Lo más largo son los crudos de
+# datos_crudos/smv_simv/incidencias (156), cuyo nombre lo pone 02_scraping_web.py y no se cambia (2.4.5).
+LIMITE_RUTA = 160
+# Fuera de la Carpeta N.º 3 (lo que se abre con doble clic dentro del ZIP): Windows copia el archivo a una ruta
+# temporal de unos 115 caracteres; POSTER JOURNAL, con 146, no abrió el 30-nov y los de 143 o menos sí.
+LIMITE_ABRIR = 130
 REPOSITORIO = "https://github.com/Diego-Aliaga-Damian/finanzas1-u2-crowdfunding-peru"
 DASHBOARD = "https://fincrowd-peru-diego-aliaga.streamlit.app/"
 PORTAL = "https://diego-aliaga-damian.github.io/finanzas1-u2-crowdfunding-peru/"
-WORD = GENERAL / f"ENLACES DEL PROYECTO {APELLIDOS}.docx"
+# El Word de enlaces y el LEEME van dentro de Productos: la carpeta general lleva solo las tres subcarpetas (2.5).
+WORD = N1 / f"ENLACES {APELLIDOS}.docx"
+LEEME = N1 / f"LEEME {APELLIDOS}.txt"
 ARTICULOS = ENTREGAS / "Carpeta_1_articulos"
 SOBRAS = shutil.ignore_patterns("__pycache__", "*.pyc", "*.aux", "*.log", "*.bbl", "*.bcf", "*.blg", "*.run.xml",
                                 "*.out", "*.toc", "*.nav", "*.snm", "*.fls", "*.fdb_latexmk", "*.synctex.gz", "*.pdf")
@@ -101,117 +115,143 @@ def indice_articulos(destino: Path) -> None:
 
 def productos() -> None:
     copiar(RAIZ / "articulo" / "articulo.pdf", JOURNAL / f"JOURNAL {APELLIDOS}.pdf")
-    copiar(RAIZ / "articulo_typst" / "articulo.pdf", JOURNAL / f"JOURNAL VERSION TYPST {APELLIDOS}.pdf")
+    copiar(RAIZ / "articulo_typst" / "articulo.pdf", JOURNAL / f"JOURNAL TYPST {APELLIDOS}.pdf")
     copiar(RAIZ / "productos" / "beamer" / "beamer.pdf", BEAMER / f"BEAMER {APELLIDOS}.pdf")
-    copiar(RAIZ / "productos" / "beamer" / "beamer_impresion.pdf", BEAMER / f"BEAMER PARA IMPRIMIR {APELLIDOS}.pdf")
+    copiar(RAIZ / "productos" / "beamer" / "beamer_impresion.pdf", BEAMER / f"BEAMER IMPRESION {APELLIDOS}.pdf")
     copiar(RAIZ / "productos" / "poster_articulo" / "poster_articulo.pdf", POSTER / f"POSTER JOURNAL {APELLIDOS}.pdf")
     for n, clave, original in articulos_numerados():
-        copiar(RAIZ / "productos" / "posteres_articulos" / "pdf" / f"poster_{clave}.pdf", POSTERES / f"POSTER {n} {APELLIDOS}.pdf")
-        copiar(original, INGLES / f"ARTICULO {n} INGLES {APELLIDOS}.pdf")
+        copiar(RAIZ / "productos" / "posteres_articulos" / "pdf" / f"poster_{clave}.pdf", POSTERES / f"POSTER {n}.pdf")
+        copiar(original, INGLES / f"ARTICULO {n} INGLES.pdf")
         traduccion = ARTICULOS / "2_traducciones_espanol" / f"{original.stem}_es.pdf"
         if traduccion.exists():
-            copiar(traduccion, TRADUCIDOS / f"ARTICULO {n} TRADUCIDO {APELLIDOS}.pdf")
+            copiar(traduccion, TRADUCIDOS / f"ARTICULO {n} TRADUCIDO.pdf")
     INGLES.mkdir(parents=True, exist_ok=True)
-    indice_articulos(INGLES / f"INDICE DE ARTICULOS {APELLIDOS}.txt")
-    (N1 / f"DASHBOARD {NOMBRES}").mkdir(parents=True, exist_ok=True)
-    enlace(N1 / f"DASHBOARD {NOMBRES}" / f"DASHBOARD {APELLIDOS}", DASHBOARD,
+    indice_articulos(INGLES / "INDICE DE ARTICULOS.txt")
+    enlace(N1 / f"DASHBOARD {APELLIDOS}", DASHBOARD,
            "Dashboard interactivo del artículo (FinCrowd Perú), publicado en Streamlit Community Cloud:")
 
 
-COMPILADOS = {"articulo.pdf", "beamer.pdf", "beamer_impresion.pdf", "poster_articulo.pdf"}
 AUXILIARES = (".pyc", ".aux", ".log", ".bbl", ".bcf", ".blg", ".run.xml", ".out", ".toc", ".nav", ".snm", ".fls",
               ".fdb_latexmk", ".synctex.gz", ".vrb")
 
 
-def comprimir_carpeta(archivos: list[tuple[Path, str]], destino: Path, leeme: str) -> None:
-    """Template comprimido, un .zip por template como en la Unidad I: [(origen, ruta dentro del .zip)].
+def empaquetar(destino: Path, archivos: list[tuple[Path, str]], leeme: str,
+               rutas: dict[str, list[tuple[str, str]]] | None = None, extra: dict[str, str] | None = None) -> None:
+    """Template comprimido y autocontenido: un .zip que compila en su propia raíz (sirve también para Overleaf).
 
-    Dentro del .zip se respetan las rutas del repositorio (articulo/, salidas/, productos/...), de modo que el
-    template compila solo, sin el resto del proyecto; LEEME.txt dice cómo. Se comprime (y no se deja como carpeta)
-    porque esas rutas internas, sumadas a los nombres completos de las carpetas, pasarían de 260 caracteres al
-    descomprimir la entrega en Windows."""
+    archivos: [(origen, ruta dentro del .zip)]; las carpetas se recorren sin auxiliares de LaTeX ni cachés.
+    rutas: {archivo dentro del .zip: [(ruta que usa en el repositorio, ruta en el template)]}. Las rutas
+    relativas del repositorio (../salidas, ../../articulo...) se reescriben solo en la copia; si alguna ya no
+    aparece en la fuente, se avisa en la lista de lo que falta."""
     destino.parent.mkdir(parents=True, exist_ok=True)
-    ignorar = {"__pycache__", "descargas"}
+    pendientes = {k: list(v) for k, v in (rutas or {}).items()}
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("LEEME.txt", leeme)
+        z.writestr("LEEME.txt", leeme.encode("utf-8"))
+        for nombre, texto in (extra or {}).items():
+            z.writestr(nombre, texto.encode("utf-8"))
         for origen, dentro in archivos:
             if not origen.exists():
                 faltan.append(f"No existe {origen.relative_to(RAIZ).as_posix()}")
                 continue
-            if origen.is_file():
-                z.write(origen, dentro)
-                continue
-            for f in sorted(origen.rglob("*")):
-                if (f.is_file() and not ignorar & set(f.relative_to(origen).parts) and f.name not in COMPILADOS
-                        and f.name != ".gitkeep" and not f.name.endswith(AUXILIARES)):
-                    z.write(f, f"{dentro}/{f.relative_to(origen).as_posix()}")
+            lista = [(origen, dentro)] if origen.is_file() else [
+                (f, f"{dentro}/{f.relative_to(origen).as_posix()}") for f in sorted(origen.rglob("*"))
+                if f.is_file() and not {"__pycache__", "descargas"} & set(f.relative_to(origen).parts)
+                and f.name != ".gitkeep" and not f.name.endswith(AUXILIARES)]
+            for f, d in lista:
+                if d not in pendientes:
+                    z.write(f, d)
+                    continue
+                texto = f.read_text(encoding="utf-8")
+                for viejo, nuevo in pendientes.pop(d):
+                    if viejo not in texto:
+                        faltan.append(f"{destino.name}: no se encontró «{viejo}» en {d}")
+                    texto = texto.replace(viejo, nuevo)
+                z.writestr(d, texto.encode("utf-8"))
+    for d in pendientes:
+        faltan.append(f"{destino.name}: no se incluyó {d}")
 
 
 def desarrollo() -> None:
-    art, prod, sal = RAIZ / "articulo", RAIZ / "productos", RAIZ / "salidas"
-    logos = [(prod / "posteres_articulos" / "img" / f, f"productos/posteres_articulos/img/{f}")
-             for f in ("logo_uncp.png", "logo_facultad.png")]
-    cifras = [(art / "generado", "articulo/generado"), (art / "referencias.bib", "articulo/referencias.bib")]
-    salidas = [(sal / "figuras", "salidas/figuras"), (sal / "tablas", "salidas/tablas")]
-    pie = (f"\nLas tablas, figuras y cifras (salidas/ y articulo/generado/) las genera codigo/04_analisis.py; aquí van\n"
-           f"copiadas para que el template compile solo. Repositorio completo: {REPOSITORIO}\n")
+    import re
+    art, prod, sal, typ = RAIZ / "articulo", RAIZ / "productos", RAIZ / "salidas", RAIZ / "articulo_typst"
+    logos = [(prod / "posteres_articulos" / "img" / f, f"img/{f}") for f in ("logo_uncp.png", "logo_facultad.png")]
+    figuras_pdf = [(f, f"figuras/{f.name}") for f in sorted((sal / "figuras").glob("*.pdf"))]
+    figuras_png = [(f, f"figuras/{f.name}") for f in sorted((sal / "figuras").glob("*.png"))]
+    tablas = [(f, f"tablas/{f.name}") for f in sorted((sal / "tablas").glob("*.tex"))]
+    generado, bib = (art / "generado", "generado"), (art / "referencias.bib", "referencias.bib")
+    cifras = ("{../../articulo/generado/cifras.tex}", "{generado/cifras.tex}")
+    bib_rel = ("{../../articulo/referencias.bib}", "{referencias.bib}")
+    pie = ("\nEs un proyecto autocontenido: las tablas, figuras y cifras (tablas/, figuras/, generado/) las genera\n"
+           "codigo/04_analisis.py y van copiadas aquí; las rutas relativas del repositorio se adaptaron a esta carpeta.\n"
+           "En Overleaf: Nuevo proyecto > Subir proyecto > este .zip (compilador pdfLaTeX; biber es el predeterminado).\n"
+           f"Repositorio completo: {REPOSITORIO}\n")
     latex = "pdflatex {0}  ->  biber {0}  ->  pdflatex {0}  ->  pdflatex {0}"
 
-    comprimir_carpeta([(art / "articulo.tex", "articulo/articulo.tex"), (art / "secciones", "articulo/secciones"),
-                       *cifras, *salidas, *logos], N2 / f"TEMPLATE JOURNAL {NOMBRES}" / f"TEMPLATE JOURNAL {APELLIDOS}.zip",
-                      "Template del journal (LaTeX, APA 7). Compilar dentro de la carpeta articulo/:\n  "
-                      + latex.format("articulo") + "\n" + pie)
-    comprimir_carpeta([(prod / "poster_articulo" / "poster_articulo.tex", "productos/poster_articulo/poster_articulo.tex"),
-                       *cifras, *salidas, *logos],
-                      N2 / f"TEMPLATE POSTER JOURNAL {NOMBRES}" / f"TEMPLATE POSTER JOURNAL {APELLIDOS}.zip",
-                      "Template del póster del journal (A0). Compilar dentro de productos/poster_articulo/:\n  "
-                      + latex.format("poster_articulo") + "\n" + pie)
-    comprimir_carpeta([(prod / "beamer", "productos/beamer"), *cifras, *salidas, *logos],
-                      N2 / f"TEMPLATE BEAMER {NOMBRES}" / f"TEMPLATE BEAMER {APELLIDOS}.zip",
-                      "Template del Beamer. Compilar dentro de productos/beamer/ (dos pasadas, por el contador):\n"
-                      "  pdflatex beamer             (para proyectar)\n"
-                      "  pdflatex beamer_impresion   (una diapositiva por hoja, para imprimir)\n" + pie)
+    empaquetar(N2 / "TEMPLATE JOURNAL.zip",
+               [(art / "articulo.tex", "articulo.tex"), (art / "secciones", "secciones"), generado, bib,
+                *figuras_pdf, *tablas, *logos],
+               "Template del journal (LaTeX, APA 7). Documento principal: articulo.tex. Compilar en esta carpeta:\n  "
+               + latex.format("articulo") + "\n" + pie,
+               {"articulo.tex": [("{../salidas/figuras/}", "{figuras/}"), ("{../salidas/tablas}", "{tablas}")],
+                "secciones/00_portada.tex": [("../productos/posteres_articulos/img/", "img/")]})
+    empaquetar(N2 / "TEMPLATE POSTER JOURNAL.zip",
+               [(prod / "poster_articulo" / "poster_articulo.tex", "poster_articulo.tex"), generado, bib,
+                *figuras_pdf, *logos],
+               "Template del póster A0 del journal. Documento principal: poster_articulo.tex. Compilar en esta carpeta:\n  "
+               + latex.format("poster_articulo") + "\n" + pie,
+               {"poster_articulo.tex": [bib_rel, cifras,
+                                        ("{../../salidas/figuras/}{../posteres_articulos/img/}", "{figuras/}{img/}")]})
+    empaquetar(N2 / "TEMPLATE BEAMER.zip",
+               [*[(prod / "beamer" / f, f) for f in ("beamer.tex", "beamer_impresion.tex", "beamer_estilo.tex",
+                                                     "beamer_contenido.tex")], generado, *figuras_pdf, *logos],
+               "Template del Beamer (10 diapositivas). Compilar en esta carpeta, dos pasadas por el contador:\n"
+               "  pdflatex beamer             (para proyectar)\n"
+               "  pdflatex beamer_impresion   (una diapositiva por hoja A4, para imprimir)\n" + pie,
+               {"beamer_estilo.tex": [cifras, ("{../../salidas/figuras/}{../posteres_articulos/img/}", "{figuras/}{img/}")]})
     base = prod / "posteres_articulos"
-    figuras = ["f1_monto_mensual_por_plataforma", "f2_publicados_financiados_colocacion",
-               "f3_tasas_credito_tradicional", "f4_costo_intermediacion_implicito"]
-    import re
+    nombres_figura = ["f1_monto_mensual_por_plataforma", "f2_publicados_financiados_colocacion",
+                      "f3_tasas_credito_tradicional", "f4_costo_intermediacion_implicito"]
     for n, clave, _ in articulos_numerados():
         tex = base / "articulos" / f"{clave}.tex"
         m = re.search(r"FiguraPeru\}?\{(\d)\}", tex.read_text(encoding="utf-8")) if tex.exists() else None
-        figura = figuras[int(m.group(1)) - 1] if m else None
+        figura = nombres_figura[int(m.group(1)) - 1] if m else None
         if figura is None:
             faltan.append(f"Sin figura del Perú en el póster {clave}")
-        comprimir_carpeta([(base / "plantilla_poster.tex", "productos/posteres_articulos/plantilla_poster.tex"),
-                           (tex, f"productos/posteres_articulos/articulos/{clave}.tex"), *logos, *cifras,
-                           *([(sal / "figuras" / f"{figura}.pdf", f"salidas/figuras/{figura}.pdf")] if figura else [])],
-                          N2 / f"TEMPLATE DE POSTERES {NOMBRES}" / f"TEMPLATE POSTER {n} {APELLIDOS}.zip",
-                          f"Template del póster {n} (artículo {clave}). La plantilla es común a los 20 pósteres y el\n"
-                          f"contenido está en articulos/{clave}.tex. Compilar dentro de productos/posteres_articulos/:\n"
-                          f'  pdflatex -jobname=poster_{clave} "\\def\\articulo{{{clave}}}\\input{{plantilla_poster}}"\n'
-                          f"  biber poster_{clave}\n"
-                          f'  pdflatex -jobname=poster_{clave} "\\def\\articulo{{{clave}}}\\input{{plantilla_poster}}"\n'
-                          + pie)
-    typst = RAIZ / "articulo_typst"
-    comprimir_carpeta([(typst / f, f"articulo_typst/{f}") for f in ("articulo.typ", "estilo.typ", "generado", "secciones")]
-                      + [(sal / "figuras", "salidas/figuras"), *logos],
-                      N2 / f"TEMPLATE JOURNAL TYPST {NOMBRES}" / f"TEMPLATE JOURNAL TYPST {APELLIDOS}.zip",
-                      "Versión Typst del mismo journal. Compilar desde la carpeta que contiene articulo_typst/:\n"
-                      "  typst compile articulo_typst/articulo.typ --root .\n" + pie)
-    comprimir_carpeta([(RAIZ / "dashboard", "dashboard"), (RAIZ / ".streamlit" / "config.toml", ".streamlit/config.toml")],
-                      N2 / f"CODIGO DEL DASHBOARD {NOMBRES}" / f"CODIGO DEL DASHBOARD {APELLIDOS}.zip",
-                      "Código del dashboard interactivo (Streamlit). Lee datos_procesados/, salidas/ y articulo_typst/\n"
-                      "generado/ del repositorio, así que se ejecuta desde el repositorio completo:\n"
-                      "  pip install -r dashboard/requirements.txt\n  streamlit run dashboard/app.py\n"
-                      f"Publicado en {DASHBOARD}\nRepositorio: {REPOSITORIO}\n")
-    (N2 / f"LEEME DESARROLLO {APELLIDOS}.txt").write_text(
-        "Fuentes (templates) de los productos, un .zip por template como en la Unidad I. Cada .zip lleva, con las\n"
-        "mismas rutas del repositorio, las tablas, figuras y cifras que lee, así que compila solo; su LEEME.txt\n"
-        "dice cómo. Conviene descomprimirlo en una carpeta de ruta corta (p. ej., C:\\templates).\n\n"
-        "TEMPLATE JOURNAL          articulo/articulo.tex (pdflatex + biber), referencias.bib y secciones/\n"
-        "TEMPLATE POSTER JOURNAL   productos/poster_articulo/poster_articulo.tex (póster A0 del journal)\n"
-        "TEMPLATE BEAMER           productos/beamer/beamer.tex (proyectar) y beamer_impresion.tex (para imprimir)\n"
-        "TEMPLATE DE POSTERES      un .zip por póster, con el mismo número del artículo (ARTICULO N = POSTER N):\n"
-        "                          plantilla_poster.tex común y articulos/<clave>.tex con el contenido\n"
+        principal = f"poster_{clave}.tex"
+        empaquetar(PLANTILLAS_POSTERES / f"TEMPLATE POSTER {n}.zip",
+                   [(base / "plantilla_poster.tex", "plantilla_poster.tex"), (tex, f"articulos/{clave}.tex"),
+                    (art / "generado" / "cifras.tex", "generado/cifras.tex"), bib, *logos,
+                    *([(sal / "figuras" / f"{figura}.pdf", f"figuras/{figura}.pdf")] if figura else [])],
+                   f"Template del póster {n} (artículo {n} de la carpeta de artículos; clave {clave}).\n"
+                   f"Documento principal: {principal}, que carga la plantilla común (plantilla_poster.tex) con el\n"
+                   f"contenido de articulos/{clave}.tex. Compilar en esta carpeta:\n  "
+                   + latex.format(f"poster_{clave}").replace("  ->  pdflatex poster_" + clave + "\n", "\n") + "\n" + pie,
+                   {"plantilla_poster.tex": [bib_rel, cifras, ("{../../salidas/figuras/}{img/}", "{figuras/}{img/}")]},
+                   {principal: f"% Póster {n}: {clave}. Compilar con pdflatex y biber (ver LEEME.txt).\n"
+                               f"\\def\\articulo{{{clave}}}\n\\input{{plantilla_poster}}\n"})
+    empaquetar(N2 / "TEMPLATE JOURNAL TYPST.zip",
+               [(typ / "articulo.typ", "articulo.typ"), (typ / "estilo.typ", "estilo.typ"), (typ / "generado", "generado"),
+                (typ / "secciones", "secciones"), *figuras_png, *logos],
+               "Versión Typst del mismo journal (adicional). Compilar en esta carpeta:\n"
+               "  typst compile articulo.typ --root .\n"
+               "En typst.app: Nuevo proyecto > subir los archivos de esta carpeta; documento principal articulo.typ.\n"
+               + pie.split("En Overleaf")[0] + f"Repositorio completo: {REPOSITORIO}\n",
+               {"articulo.typ": [('"/productos/posteres_articulos/img/', '"/img/')],
+                "secciones/05_resultados.typ": [('"/salidas/figuras/', '"/figuras/')]})
+    empaquetar(N2 / "CODIGO DEL DASHBOARD.zip",
+               [(RAIZ / "dashboard", "dashboard"), (RAIZ / ".streamlit" / "config.toml", ".streamlit/config.toml")],
+               "Código del dashboard interactivo (Streamlit, adicional). Lee datos_procesados/, salidas/ y\n"
+               "articulo_typst/generado/ del repositorio, así que se ejecuta desde el repositorio completo:\n"
+               "  pip install -r dashboard/requirements.txt\n  streamlit run dashboard/app.py\n"
+               f"Publicado en {DASHBOARD}\nRepositorio: {REPOSITORIO}\n")
+    (N2 / "LEEME DESARROLLO.txt").write_text(
+        "Fuentes (templates) de los productos: un .zip por template, como en la Unidad I. Cada .zip es un proyecto\n"
+        "autocontenido que compila en su propia carpeta (o en Overleaf, subiendo el .zip); su LEEME.txt dice cómo.\n\n"
+        "TEMPLATE JOURNAL          articulo.tex (pdflatex + biber), referencias.bib, secciones/, tablas/ y figuras/\n"
+        "TEMPLATE POSTER JOURNAL   poster_articulo.tex (póster A0 del journal)\n"
+        "TEMPLATE BEAMER           beamer.tex (proyectar) y beamer_impresion.tex (para imprimir)\n"
+        "TEMPLATES DE POSTERES     un .zip por póster, con el mismo número del artículo (ARTICULO N = POSTER N):\n"
+        "                          poster_<clave>.tex carga la plantilla común con articulos/<clave>.tex\n"
         "TEMPLATE JOURNAL TYPST    versión Typst del mismo journal (adicional)\n"
         f"CODIGO DEL DASHBOARD      dashboard/app.py (adicional), publicado en {DASHBOARD}\n\n"
         f"Repositorio completo: {REPOSITORIO}\n",
@@ -230,7 +270,9 @@ def codigo_y_datos() -> None:
     copiar(RAIZ / "pruebas", N3 / "pruebas",
            shutil.ignore_patterns("__pycache__", "*.pyc", "test_dashboard*.py", "test_portal*.py"))
     copiar(RAIZ / "pytest.ini", N3 / "pytest.ini")
-    enlace(N3 / f"ENLACE DEL REPOSITORIO GITHUB {APELLIDOS}", REPOSITORIO,
+    # la captura de pantalla que cita incidencias_fuente.md, con la misma ruta relativa
+    copiar(RAIZ / "docs" / "captura_simv_afluenta_2022-06.png", N3 / "docs" / "captura_simv_afluenta_2022-06.png")
+    enlace(N3 / "ENLACE DEL REPOSITORIO GITHUB", REPOSITORIO,
            "Repositorio público del proyecto (código, datos y productos):")
 
 
@@ -380,9 +422,46 @@ def contar(carpeta: Path, patron: str = "*.pdf") -> int:
     return len(list(carpeta.glob(patron))) if carpeta.exists() else 0
 
 
+def rutas_cortas() -> tuple[str, bool]:
+    """Rutas internas del ZIP: todas hasta LIMITE_RUTA (extraer) y, fuera de la Carpeta N.º 3, hasta LIMITE_ABRIR."""
+    rutas = [f.relative_to(ENTREGAS).as_posix() for f in GENERAL.rglob("*") if f.is_file()]
+    larga = max(rutas, key=len)
+    abrir = max((r for r in rutas if not r.startswith(N3.relative_to(ENTREGAS).as_posix() + "/")), key=len)
+    for r, lim in ((larga, LIMITE_RUTA), (abrir, LIMITE_ABRIR)):
+        if len(r) > lim:
+            faltan.append(f"Ruta de {len(r)} caracteres (máximo {lim}): {r}")
+    return (f"máximo {len(larga)} (límite {LIMITE_RUTA}); fuera de la Carpeta N.º 3, {len(abrir)} (límite {LIMITE_ABRIR})",
+            len(larga) <= LIMITE_RUTA and len(abrir) <= LIMITE_ABRIR)
+
+
+def sin_rutas_del_repositorio() -> tuple[str, bool]:
+    """Ningún .tex o .typ de los templates usa rutas que salgan de su propia carpeta (solo existen en el repositorio).
+
+    LaTeX resuelve las rutas desde la carpeta donde se compila, así que todo «../» sale del template; Typst las
+    resuelve desde cada archivo, así que «../generado» dentro de secciones/ es válido y solo cuenta si sale."""
+    import posixpath
+    import re
+    restos = []
+    for zp in sorted(N2.rglob("*.zip")):
+        if zp.name.startswith("CODIGO"):
+            continue
+        with zipfile.ZipFile(zp) as z:
+            for n in z.namelist():
+                t = z.read(n).decode("utf-8") if n.endswith((".tex", ".typ")) else ""
+                if n.endswith(".tex") and re.search(r"^[^%\n]*\.\./", t, re.M):
+                    restos.append(f"{zp.name}:{n}")
+                elif n.endswith(".typ") and (re.search(r'"/(salidas|productos)/', t) or any(
+                        posixpath.normpath(posixpath.join(posixpath.dirname(n), r)).startswith("..")
+                        for r in re.findall(r'"(\.\./[^"]*)"', t))):
+                    restos.append(f"{zp.name}:{n}")
+    if restos:
+        faltan.append("Rutas del repositorio en los templates: " + ", ".join(restos))
+    return ("ninguno" if not restos else f"{len(restos)} archivos"), not restos
+
+
 def verificacion() -> list[tuple[str, str, bool]]:
-    originales = sorted(p.stem.split(" ")[1] for p in INGLES.glob("ARTICULO * INGLES *.pdf"))
-    traducidos = {p.stem.split(" ")[1] for p in TRADUCIDOS.glob("ARTICULO * TRADUCIDO *.pdf")}
+    originales = sorted(p.stem.split(" ")[1] for p in INGLES.glob("ARTICULO * INGLES.pdf"))
+    traducidos = {p.stem.split(" ")[1] for p in TRADUCIDOS.glob("ARTICULO * TRADUCIDO.pdf")}
     sin_traduccion = [o for o in originales if o not in traducidos]
     existe = lambda p: ("sí" if p.exists() else "NO", p.exists())
     filas = [
@@ -394,19 +473,23 @@ def verificacion() -> list[tuple[str, str, bool]]:
         ("Productos · Los mismos artículos traducidos", f"{len(originales) - len(sin_traduccion)}/20",
          len(originales) == 20 and not sin_traduccion),
         ("Productos · Adicional: journal en Typst y enlace del dashboard",
-         *existe(JOURNAL / f"JOURNAL VERSION TYPST {APELLIDOS}.pdf")),
-        ("Desarrollo · Templates: journal, póster, Beamer", "sí", all(contar(N2 / f"TEMPLATE {t} {NOMBRES}", "*.zip") == 1
-                                                                   for t in ("JOURNAL", "POSTER JOURNAL", "BEAMER"))),
-        ("Desarrollo · Templates de los 20 pósteres", f"{contar(N2 / f'TEMPLATE DE POSTERES {NOMBRES}', '*.zip')}/20",
-         contar(N2 / f"TEMPLATE DE POSTERES {NOMBRES}", "*.zip") == 20),
+         *existe(JOURNAL / f"JOURNAL TYPST {APELLIDOS}.pdf")),
+        ("Desarrollo · Templates: journal, póster, Beamer", "sí",
+         all((N2 / f"TEMPLATE {t}.zip").exists() for t in ("JOURNAL", "POSTER JOURNAL", "BEAMER"))),
+        ("Desarrollo · Templates de los 20 pósteres", f"{contar(PLANTILLAS_POSTERES, '*.zip')}/20",
+         contar(PLANTILLAS_POSTERES, "*.zip") == 20),
+        ("Desarrollo · Templates sin rutas del repositorio (compilan solos)", *sin_rutas_del_repositorio()),
         ("Base de datos y codigo · /codigo con los cuatro scripts", f"{sum((N3 / 'codigo' / f'{s}.py').exists() for s in ('01_extraccion_api', '02_scraping_web', '03_limpieza_datos', '04_analisis'))}/4",
          all((N3 / "codigo" / f"{s}.py").exists() for s in ("01_extraccion_api", "02_scraping_web", "03_limpieza_datos", "04_analisis"))),
         ("Base de datos y codigo · /datos_crudos, /datos_procesados, /salidas", "sí",
          all((N3 / d).exists() for d in ("datos_crudos", "datos_procesados", "salidas"))),
-        ("Base de datos y codigo · diccionario, README, requirements, .env.example, log, incidencias, enlace", "sí",
+        ("Base de datos y codigo · diccionario, README, requirements, .env.example, log, incidencias, enlace, captura", "sí",
          all((N3 / f).exists() for f in ("diccionario_variables.md", "README.md", "requirements.txt", ".env.example",
                                           "log_ejecucion.txt", "incidencias_fuente.md",
-                                          f"ENLACE DEL REPOSITORIO GITHUB {APELLIDOS}.txt"))),
+                                          "ENLACE DEL REPOSITORIO GITHUB.txt", "docs/captura_simv_afluenta_2022-06.png"))),
+        ("General · Solo las tres subcarpetas en la carpeta general", "sí" if all(p.is_dir() for p in GENERAL.iterdir())
+         else "NO", all(p.is_dir() for p in GENERAL.iterdir()) and len(list(GENERAL.iterdir())) == 3),
+        ("General · Rutas para descomprimir en Windows", *rutas_cortas()),
     ]
     if sin_traduccion and len(sin_traduccion) < len(originales):
         faltan.append("Sin traducción: " + ", ".join(sin_traduccion))
@@ -433,14 +516,15 @@ def main() -> int:
     documento_enlaces()
     filas = verificacion()
     filas.append(("General · Word con los enlaces del proyecto", "sí" if WORD.exists() else "NO", WORD.exists()))
-    (GENERAL / f"LEEME {APELLIDOS}.txt").write_text(
+    LEEME.write_text(
         "Finanzas I (055D), Unidad II, tema N.º 96. Diego Sebastián Aliaga Damián (2024200481M).\n"
         "Fintech y financiamiento participativo (crowdfunding) en el Perú: oferta y condiciones, 2022-2026\n\n"
         f"Productos               journal, Beamer, póster, 20 pósteres, los 20 artículos con su traducción y el dashboard\n"
-        f"Desarrollo              templates del journal, el póster, el Beamer y los 20 pósteres (comprimidos)\n"
+        f"Desarrollo              templates del journal, el póster, el Beamer y los 20 pósteres (un .zip cada uno)\n"
         f"Base de datos y codigo  /codigo, /datos_crudos, /datos_procesados, /salidas y la documentación\n\n"
-        f"El journal es JOURNAL {APELLIDOS}.pdf (LaTeX, consigna 2.3). JOURNAL VERSION TYPST es una copia\n"
-        f"adicional del mismo artículo, con el mismo texto y las mismas cifras, compuesta en Typst.\n\n"
+        f"El journal es JOURNAL {APELLIDOS}.pdf (LaTeX, consigna 2.3). JOURNAL TYPST es una copia adicional\n"
+        f"del mismo artículo, con el mismo texto y las mismas cifras, compuesta en Typst. BEAMER IMPRESION tiene las\n"
+        f"mismas 10 diapositivas en hojas A4, para imprimir las copias de los compañeros.\n\n"
         f"Dashboard: {DASHBOARD}\nRepositorio: {REPOSITORIO}\nPortal de entrega: {PORTAL}\n"
         f"Todos los enlaces: {WORD.name}\n", encoding="utf-8")
     print(f"Carpeta: {GENERAL.relative_to(RAIZ).as_posix()}\n")

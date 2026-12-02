@@ -1,9 +1,9 @@
 # Reporte de auditoría automatizada
 
-- Fecha y hora: 2026-11-25 14:25:47
-- Commit de referencia: `a960d5c` (los cambios no confirmados también se auditan)
-- Modo: local + cotejo en vivo
-- Resultado: ✅ 50 cumplen · ❌ 0 no cumplen · ⏳ 0 no ejecutados
+- Fecha y hora: 2026-12-01 00:06:19
+- Commit de referencia: `9277e1e` (los cambios no confirmados también se auditan)
+- Modo: local, sin internet (cotejo en vivo: no ejecutado)
+- Resultado: ✅ 48 cumplen · ❌ 0 no cumplen · ⏳ 1 no ejecutados
 
 > Regla de autenticidad: un control marcado ⏳ no se ejecutó y no cuenta como cumplido.
 
@@ -15,7 +15,7 @@
 | ✅ | Script `02_scraping_web.py` | 2.4.2 | presente |
 | ✅ | Script `03_limpieza_datos.py` | 2.4.2 | presente |
 | ✅ | Script `04_analisis.py` | 2.4.2 | presente |
-| ✅ | Archivo `README.md` | 2.4.2 | 9,665 bytes |
+| ✅ | Archivo `README.md` | 2.4.2 | 10,832 bytes |
 | ✅ | Archivo `requirements.txt` | 2.4.2 | 904 bytes |
 | ✅ | Archivo `.env.example` | 2.4.2 | 424 bytes |
 | ✅ | Archivo `log_ejecucion.txt` | 2.4.2 | 520,381 bytes |
@@ -99,5 +99,4 @@
 
 | Estado | Control | Numeral | Evidencia |
 |---|---|---|---|
-| ✅ | BCRP en vivo: 10 filas al azar × 10 series | 2.4.6 / A1 | 100/100 valores iguales a la API hoy |
-| ✅ | SIMV en vivo: 10 plataforma-mes al azar (préstamos, ambos tipos) | 2.4.6 / A1 | 10/10 filas cotejadas; 54/54 valores iguales al portal hoy |
+| ⏳ | Cotejo de 10 filas al azar con BCRP y SIMV | 2.4.6 / A1 | no ejecutado: usar `python codigo/auditoria.py --en-vivo` |

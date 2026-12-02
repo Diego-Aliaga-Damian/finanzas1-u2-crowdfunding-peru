@@ -559,27 +559,28 @@ El dashboard solo *lee* archivos del repositorio: no modifica la base ni consult
 == Estructura (numerales 2.3 y 2.5)
 ```
 entregas/ALIAGA DAMIAN DIEGO SEBASTIAN UNIDAD-II/
-├─ LEEME y ENLACES DEL PROYECTO (Word) ... ALIAGA DAMIAN DIEGO SEBASTIAN
 ├─ Productos ALIAGA DAMIAN DIEGO SEBASTIAN/
-│  ├─ JOURNAL .../                      journal LaTeX y versión Typst
-│  ├─ BEAMER .../                       para proyectar y para imprimir
-│  ├─ POSTER DE JOURNAL .../            póster A0 del artículo
-│  ├─ POSTERES DE ARTICULOS .../        POSTER 1 ... POSTER 20
-│  ├─ ARTICULOS .../                    ARTICULO 1 INGLES ... ARTICULO 20 INGLES e índice
-│  ├─ ARTICULOS TRADUCIDOS AL ESPAÑOL .../  ARTICULO 1 TRADUCIDO ... ARTICULO 20 TRADUCIDO
-│  └─ DASHBOARD .../                    enlace (.url y .txt)
+│  ├─ JOURNAL, JOURNAL TYPST, BEAMER, BEAMER IMPRESION, POSTER JOURNAL, DASHBOARD (.url y .txt),
+│  │  ENLACES (Word) y LEEME, cada uno con el nombre completo: ALIAGA DAMIAN DIEGO SEBASTIAN
+│  ├─ POSTERES DE ARTICULOS/   POSTER 1 ... POSTER 20
+│  ├─ ARTICULOS EN INGLES/     ARTICULO 1 INGLES ... ARTICULO 20 INGLES e índice
+│  └─ ARTICULOS TRADUCIDOS/    ARTICULO 1 TRADUCIDO ... ARTICULO 20 TRADUCIDO
 ├─ Desarrollo ALIAGA DAMIAN DIEGO SEBASTIAN/
-│  └─ TEMPLATE JOURNAL, TEMPLATE POSTER JOURNAL, TEMPLATE BEAMER, TEMPLATE DE POSTERES (20 .zip),
-│     TEMPLATE JOURNAL TYPST y CODIGO DEL DASHBOARD: un .zip por template, como en la Unidad I
+│  └─ TEMPLATE JOURNAL.zip, TEMPLATE POSTER JOURNAL.zip, TEMPLATE BEAMER.zip, TEMPLATE JOURNAL TYPST.zip,
+│     CODIGO DEL DASHBOARD.zip y TEMPLATES DE POSTERES/ (TEMPLATE POSTER 1.zip ... 20): cada .zip es un
+│     proyecto autocontenido que compila en su propia carpeta (y se puede subir tal cual a Overleaf)
 └─ Base de datos y codigo ALIAGA DAMIAN DIEGO SEBASTIAN/
    └─ codigo/, datos_crudos/, datos_procesados/, salidas/, diccionario, README, requirements,
       .env.example, log, incidencias, enlace de GitHub y pruebas/
 ```
 - Mismo estilo que la entrega de la Unidad I, con las faltas que observó el docente ya corregidas:
   - los apellidos van primero en el ZIP (`ALIAGA_DAMIAN_DIEGO_SEBASTIAN_UNIDAD-II.zip`, "APELLIDOS_NOMBRES"), en las carpetas y en los archivos;
+  - el nombre completo va solo en la carpeta general, en las tres subcarpetas y en los productos principales: si se repite en cada nivel, las rutas pasan de 260 caracteres y el Explorador de Windows no puede extraer el ZIP ni abrir archivos con doble clic dentro de él (pasó el 30-nov). Ahora ninguna ruta interna pasa de 160 caracteres (extraer) y, fuera de la Carpeta N.º 3, ninguna pasa de 130 (abrir con doble clic, donde Windows antepone una ruta temporal de unos 115). El armado lo verifica;
   - `codigo/`, `datos_crudos/`, `datos_procesados/` y `salidas/` llevan el nombre literal de la consigna, sin sufijos;
   - el diccionario de variables está en `.md` (2.4.1 admite `.xlsx` o `.md`).
-- Del dictamen de la Unidad I (patrones del curso): un solo ZIP con carpeta general, sin partir la entrega en varios ZIP ni meter carpetas enteras en ZIP dentro de ZIP (los templates comprimidos de la Unidad I se aceptaron: «Carpeta N.º 2 con las cuatro plantillas»; dejarlos sin comprimir haría que más de 200 rutas pasen de 260 caracteres en Windows); la Carpeta N.º 3 se reejecuta en un entorno limpio, así que 03 y 04 deben correr con la estructura entregada y las pruebas que van en ella deben pasar ahí (las del portal y del dashboard se quedan en el repositorio).
+- Del dictamen de la Unidad I (patrones del curso): un solo ZIP con carpeta general, sin partir la entrega en varios ZIP ni meter carpetas enteras en ZIP dentro de ZIP (los templates comprimidos de la Unidad I se aceptaron: «Carpeta N.º 2 con las cuatro plantillas»); la Carpeta N.º 3 se reejecuta en un entorno limpio, así que 03 y 04 deben correr con la estructura entregada y las pruebas que van en ella deben pasar ahí (las del portal y del dashboard se quedan en el repositorio).
+- La carpeta general lleva solo las tres subcarpetas (2.5): el LEEME y el Word de enlaces van dentro de Productos (observación de la revisión de un compañero, 30-nov).
+- La Carpeta N.º 3 incluye `docs/captura_simv_afluenta_2022-06.png`, la captura que cita `incidencias_fuente.md`.
 - El mismo número identifica el artículo en inglés, su traducción y su póster (ARTICULO 7 = POSTER 7).
 - Los nombres van sin tildes (salvo "ESPAÑOL") para evitar problemas al descomprimir en otras computadoras.
 

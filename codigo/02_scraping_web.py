@@ -30,7 +30,7 @@ Salidas (datos_crudos/, evidencia primaria que no se edita):
   datos_crudos_2024200481M_smv_simv.csv         lectura literal de cada grilla (valores como texto)
 
 Uso (desde la raíz del proyecto):
-  python codigo/02_scraping_web.py              censo completo: 6 plataformas × 69 meses (≈ 35 min)
+  python codigo/02_scraping_web.py              censo completo: 6 plataformas × 69 meses (≈ 50 min)
   python codigo/02_scraping_web.py --reanudar   omite las consultas ya guardadas y válidas
   python codigo/02_scraping_web.py --demo       demostración en vivo: 3 solicitudes (≈ 15 s), no toca los crudos
 """
